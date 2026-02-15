@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETS2 - PREMIUM DLC</title>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <style>
+        :root {
+            --orange: #ff9900;
+            --purple: #8a2be2;
+            --kofi: #29abe0;
+            --discord: #5865F2;
+            --panel-bg: rgba(10, 10, 10, 0);
+        }
+
+        * { box-sizing: border-box; }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: rgb(255, 255, 255);
+            background: #1d1d1d;                    /* noir absolu partout */
+        }
+
+        #particles-js {
+            position: fixed;
+            inset: 0;
+            z-index: 0;                             /* particules au-dessus du fond noir du body */
+        }
+
+        .main-content {
+            position: relative;
+            z-index: 1;                             /* tout le contenu au-dessus des particules */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 15px 80px;
+        }
+
+        header { text-align: center; padding: 60px 20px 40px; }
+
+        h1 {
+            font-size: clamp(2.8rem, 8vw, 4.5rem);
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            text-shadow: 0 0 35px var(--orange);
+            margin: 0;
+        }
+
+        .glass-panel, .extra-section {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-top: 4px solid var(--orange);
+            border-radius: 20px;
+            padding: 35px 30px;
+            width: 100%;
+            max-width: 940px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .btn-dl {
+            display: inline-block;
+            background: var(--orange);
+            color: white;
+            padding: 16px 55px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.25rem;
+            border-radius: 50px;
+            margin: 20px 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-dl:hover {
+            transform: scale(1.07);
+            box-shadow: 0 0 30px var(--orange);
+        }
+
+        .section-title {
+            font-size: 2rem;
+            color: var(--orange);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .instruction-box {
+            background: rgba(0, 0, 0, 0.45);
+            border-left: 6px solid var(--orange);
+            padding: 28px;
+            border-radius: 14px;
+            text-align: left;
+            margin: 25px 0;
+            line-height: 1.6;
+        }
+
+        .btn-kofi, .btn-discord {
+            padding: 14px 35px;
+            border-radius: 12px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 25px;
+            font-weight: bold;
+            font-size: 1.15rem;
+            transition: all 0.25s;
+        }
+
+        .btn-kofi { background: var(--kofi); color: white; }
+        .btn-kofi:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(41,171,224,0.5); }
+
+        .btn-discord { background: var(--discord); color: white; }
+        .btn-discord:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(88,101,242,0.5); }
+
+        footer {
+            margin-top: auto;
+            padding: 40px 20px 20px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 0.95rem;
+        }
+
+        .heart { color: #ff1900; }
+
+        /* Screenshots */
+        .screenshot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+            margin-top: 25px;
+        }
+
+        .screenshot-grid img {
+            width: 100%;
+            border-radius: 14px;
+            cursor: pointer;
+            border: 2px solid rgba(255, 166, 0, 0.3);
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+        }
+
+        .screenshot-grid img:hover {
+            transform: translateY(-10px);
+            border-color: var(--orange);
+            box-shadow: 0 16px 40px rgba(255, 166, 0, 0.4);
+        }
+
+        /* Popup */
+        #imagePopup {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            user-select: none;
+        }
+
+        #imagePopup.visible { opacity: 1; }
+
+        .popup-container { position: relative; max-width: 96%; max-height: 94vh; }
+
+        #popupImg {
+            max-width: 94vw;
+            max-height: 90vh;
+            border-radius: 18px;
+            box-shadow: 0 0 60px rgba(255, 166, 0, 0.5);
+            transition: transform 0.45s ease;
+            transform: scale(0.92);
+        }
+
+        #imagePopup.visible #popupImg { transform: scale(1); }
+
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 70px;
+            color: rgba(255,255,255,0.75);
+            cursor: pointer;
+            padding: 25px;
+            transition: all 0.25s;
+            z-index: 1002;
+        }
+
+        .nav-arrow:hover {
+            color: var(--orange);
+            transform: translateY(-50%) scale(1.2);
+        }
+
+        .nav-arrow.left  { left:  15px; }
+        .nav-arrow.right { right: 15px; }
+
+        .close-btn {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            color: white;
+            font-size: 65px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1001;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.25s;
+        }
+
+        .close-btn:hover {
+            color: var(--orange);
+            background: rgba(255, 166, 0, 0.2);
+            transform: scale(1.15);
+        }
+
+        @media (max-width: 680px) {
+            .screenshot-grid { grid-template-columns: 1fr; }
+            .close-btn { top: 20px; right: 25px; font-size: 50px; }
+            .nav-arrow { font-size: 55px; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pas de div bg-black → le body noir suffit -->
+
+    <!-- Les particules sont au-dessus du noir grâce à z-index: 0 -->
+    <div id="particles-js"></div>
+
+    <div class="main-content">
+
+        <header>
+            <h1>𝐄𝐔𝐑𝐎 𝐓𝐑𝐔𝐂𝐊 𝐒𝐈𝐌𝐔𝐋𝐀𝐓𝐎𝐑 𝟐</h1>
+            <p style="color: var(--orange); letter-spacing: 6px; font-weight: bold; margin: 15px 0 0;">
+                𝐅𝐑𝐄𝐄 𝐃𝐋𝐂 𝐁𝐘 𝐍𝐄𝐗𝐔𝐒
+            </p>
+        </header>
+
+        <div class="glass-panel">
+            <h2 style="margin: 0 0 25px 0;">𝐂𝐑𝐀𝐂𝐊𝐄𝐃 𝐃𝐋𝐂 𝐏𝐀𝐂𝐊</h2>
+            <div style="margin: 0 0 35px;">
+                <span style="background: var(--purple); padding: 10px 28px; border-radius: 35px; font-size: 1.1rem; font-weight: bold;">
+                    v1.58.1.1
+                </span>
+            </div>
+            <a href="https://www.mediafire.com/file/tiesthrfd4sxy16/FREE_CRACKED_DLC_ETS_2.rar/file" 
+               class="btn-dl" 
+               download="FREE_CRACKED_DLC_ETS_2.rar">
+                ⬇ DOWNLOAD DLC PACK
+            </a>
+        </div>
+
+        <div class="extra-section">
+            <div class="section-title">📺 Installation Tutorial</div>
+            <div class="instruction-box">
+                <h4>Step 1: Preparation</h4>
+                <p>Download the full package and the bypass file. Close your game completely.</p>
+
+                <h4>Step 2: Installation</h4>
+                <p style="margin-top: 1.8em;">
+                    <strong>2a – DLC Files</strong><br>
+                    Copy all <b>.scs</b> files from the archive<br>
+                    directly into your ETS2 main folder:<br>
+                    <code>Steam\steamapps\common\Euro Truck Simulator 2</code><br>
+                    <small style="color: #ffcc00;">Example: C:\Program Files (x86)\Steam\steamapps\common\Euro Truck Simulator 2</small>
+                </p>
+
+                <p>
+                    <strong>2b – BIN Files</strong><br>
+                    Open the <b>BIN</b> folder from the downloaded archive.<br>
+                    Copy <b>EVERYTHING</b> inside it (DLL, EXE, etc.)<br>
+                    and paste into your game's <b>bin</b> folder.<br>
+                    <small style="color: #ffcc00;">Replace files when prompted.</small>
+                </p>
+
+                <h4>Step 3: Verification</h4>
+                <p>Launch the game → go to DLC Manager and check that everything is activated (orange bar on the left).</p>
+
+                <h4>Step 4: Done</h4>
+                <p>Installation finished. Enjoy your new DLCs! 🚛</p>
+            </div>
+        </div>
+
+        <div class="extra-section">
+            <div class="section-title">Installation Screenshots</div>
+            <div class="screenshot-grid">
+                <img src="tuto2.jpg"  onclick="openImage(this)" alt="Étape 1" data-index="0">
+                <img src="tuto3.jpg"  onclick="openImage(this)" alt="Étape 2" data-index="1">
+                <img src="tutorial.jpg"  onclick="openImage(this)" alt="Étape 3" data-index="2">
+                <img src="tuto4.jpg"  onclick="openImage(this)" alt="Étape 4" data-index="3">
+            </div>
+        </div>
+
+        <div class="extra-section">
+            <div class="section-title">💜 Support the Project</div>
+            <p>Help keep this project alive and support future updates!</p>
+            <a href="https://ko-fi.com/bratony" class="btn-kofi" target="_blank">
+                <span>☕</span> Support on Ko-fi
+            </a>
+        </div>
+
+        <div class="extra-section">
+            <div class="section-title">🗣️ Need Help?</div>
+            <p>If you need help with the installation or have any questions, don't hesitate to join my Discord!</p>
+            <a href="https://discord.gg/CCT2RVrxeW" class="btn-discord" target="_blank">
+                <span>Discord</span>
+            </a>
+        </div>
+
+        <footer>
+            © 2026 Nexus Community®. All rights reserved.<br>
+            Made with <span class="heart">❤</span> by Nexus
+        </footer>
+
+    </div>
+
+    <!-- Popup image -->
+    <div id="imagePopup" onclick="closePopup(event)">
+        <div class="popup-container">
+            <span class="nav-arrow left"  onclick="prevImage(event)">‹</span>
+            <img id="popupImg" src="" alt="Capture agrandie">
+            <span class="nav-arrow right" onclick="nextImage(event)">›</span>
+        </div>
+        <span class="close-btn" onclick="closePopup(event)">×</span>
+    </div>
+
+    <script>
+        // Particles
+        particlesJS("particles-js", {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: "#ffffff" },
+                shape: { type: "circle" },
+                opacity: { value: 0.55, random: true },
+                size: { value: 3.2, random: true },
+                line_linked: { enable: true, distance: 140, color: "#ffffff", opacity: 0.35, width: 1 },
+                move: { enable: true, speed: 1.8, direction: "none", random: false, straight: false, out_mode: "out" }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: { onhover: { enable: true, mode: "repulse" }, onclick: { enable: false } }
+            }
+        });
+
+        // Popup navigation
+        let currentIndex = 0;
+        let allImages = [];
+
+        function openImage(imgElement) {
+            const popup = document.getElementById("imagePopup");
+            const popupImg = document.getElementById("popupImg");
+
+            if (allImages.length === 0) {
+                allImages = Array.from(document.querySelectorAll('.screenshot-grid img'));
+            }
+
+            currentIndex = parseInt(imgElement.dataset.index) || 0;
+            popupImg.src = allImages[currentIndex].src;
+
+            popup.style.display = "flex";
+            setTimeout(() => popup.classList.add("visible"), 30);
+        }
+
+        function changeImage(direction) {
+            if (allImages.length === 0) return;
+            currentIndex = (currentIndex + direction + allImages.length) % allImages.length;
+            document.getElementById("popupImg").src = allImages[currentIndex].src;
+        }
+
+        function nextImage(e) { if (e) e.stopPropagation(); changeImage(1); }
+        function prevImage(e) { if (e) e.stopPropagation(); changeImage(-1); }
+
+        function closePopup(e) {
+            if (e) e.stopPropagation();
+            const popup = document.getElementById("imagePopup");
+            popup.classList.remove("visible");
+            setTimeout(() => popup.style.display = "none", 450);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById("imagePopup").classList.contains("visible")) return;
+
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                nextImage();
+            }
+            else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                prevImage();
+            }
+            else if (e.key === 'Escape') {
+                closePopup();
+            }
+        });
+    </script>
+</body>
+</html>
